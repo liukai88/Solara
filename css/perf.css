@@ -1,0 +1,65 @@
+/**
+ * perf.css —— 交互性能补丁
+ *
+ * 目标：降低「输入 → 画面更新」延迟（当前实测 48~96ms，观感像老电脑）
+ * 手段：只降低/去掉实时 backdrop-filter 的强度，不动配色与布局。
+ *
+ * 说明：
+ *  - 第 1 组元素的背景色 alpha 已 ≥ .8，背面的东西本来就看不见，
+ *    这层 blur 是纯开销，直接关掉，视觉零变化。
+ *  - 第 2 组是真正需要玻璃感的层，模糊半径从 20~32px 收到 8px，
+ *    并去掉 saturate(...) 这个额外的滤镜 pass。
+ *  - 第 3 组是播放列表面板：列表行 hover 变色会让整块面板重新采样背景，
+ *    是「鼠标划过就卡住」的主因，半径收到 4px 并用 contain 限制重绘范围。
+ */
+
+/* 1) 背景已接近不透明 —— blur 看不见，纯浪费 */
+.mobile-panel,
+.modal-content,
+.settings-content,
+.player-quality-menu,
+.import-dropdown-menu,
+.source-menu,
+.notification,
+.debug-info,
+.search-result-item,
+.load-more-btn {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 2) 真玻璃层：半径收敛到 8px，去掉 saturate 二次滤镜 */
+.album-cover,
+.controls,
+.playlist-tabs,
+.lyrics,
+.player-quality-btn,
+.radar-btn,
+.theme-toggle-button,
+.mobile-toolbar__button,
+.mobile-quality-chip,
+.mobile-inline-lyrics__hint,
+.playlist-action-btn {
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  contain: paint;
+}
+
+/* 3) 播放列表面板：行 hover 会迫使整块重新模糊，重点削这一层 */
+.playlist.spotlight-card {
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+  contain: paint;
+}
+
+/* 4) 静态极光背景：32px 半径没必要，降到 18px 并隔离重绘 */
+.aurora-mesh {
+  filter: blur(18px) saturate(1.15) !important;
+  contain: paint;
+}
+
+/* 5) 列表项自身限制重绘范围，减少整表重排/重绘 */
+.playlist-item,
+.search-result-item {
+  contain: layout paint;
+}
