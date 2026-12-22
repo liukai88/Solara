@@ -14,3 +14,6 @@
 @import url("components/player-stage.css");
 @import url("components/controls.css");
 @import url("components/modals.css");
+
+/* 4. 交互性能补丁（必须放在最后，用于收敛实时毛玻璃的开销） */
+@import url("perf.css");
